@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Horizonte RolePlay — Login Administrativo</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body class="login-page">
+  <div class="bg-glow"></div>
+
+  <main class="login-wrapper">
+    <div class="login-card">
+      <div class="brand">
+        <img src="assets/logo.png" alt="Horizonte RolePlay" />
+      </div>
+      <h1>Login Administrativo</h1>
+      <p class="subtitle">Acesse o painel para gerenciar o sistema</p>
+
+      <form id="loginForm" autocomplete="off" novalidate>
+        <label for="nick">Nick</label>
+        <input id="nick" name="nick" type="text" placeholder="Digite seu nick" required />
+
+        <label for="senha">Senha</label>
+        <input id="senha" name="senha" type="password" placeholder="Digite sua senha" required />
+
+        <div class="actions">
+          <button type="submit" class="btn btn-primary" id="btnLogin">Fazer Login</button>
+          <button type="button" class="btn btn-ghost" id="btnCancel">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script src="script.js"></script>
+  <script>
+    const form = document.getElementById('loginForm');
+    const btnCancel = document.getElementById('btnCancel');
+    const btnLogin = document.getElementById('btnLogin');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nick = document.getElementById('nick').value.trim();
+      const senha = document.getElementById('senha').value;
+      if (!nick || !senha) {
+        showToast('Preencha nick e senha.', 'error');
+        return;
+      }
+      btnLogin.disabled = true;
+      try {
+        const user = await doLogin(nick, senha);
+        if (!user) {
+          showToast('Credenciais inválidas.', 'error');
+          return;
+        }
+        setSession(user);
+        showToast('Login realizado com sucesso!', 'success');
+        setTimeout(() => { window.location.href = 'postagem.html'; }, 700);
+      } catch (err) {
+        console.error(err);
+        showToast('Erro ao fazer login: ' + (err.message || err), 'error');
+      } finally {
+        btnLogin.disabled = false;
+      }
+    });
+
+    btnCancel.addEventListener('click', () => {
+      form.reset();
+      showToast('Informações canceladas.', 'info');
+    });
+  </script>
+</body>
+</html>

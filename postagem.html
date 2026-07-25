@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Postagem de Objetos — Horizonte RolePlay</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="icon-btn" id="toggleSidebar" aria-label="Abrir/fechar menu" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <img class="topbar-logo" src="assets/logo.png" alt="Horizonte RolePlay" />
+  </div>
+  <div class="topbar-right">
+    <button class="icon-btn" aria-label="Notificações" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+    </button>
+    <button class="icon-btn avatar-btn" aria-label="Perfil" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span class="status-dot"></span>
+    </button>
+    <button class="icon-btn danger" aria-label="Sair" type="button" onclick="logout()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </button>
+  </div>
+</header>
+<div class="overlay" id="overlay"></div>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="nav-section">Navegação</div>
+    <a class="nav-item active" href="postagem.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      Postagem
+    </a>
+    <a class="nav-item" href="conselho.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      Conselho CT
+    </a>
+    <a class="nav-item" href="termos.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Termo de Uso
+    </a>
+    <a class="nav-item" href="pv.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      PV
+    </a>
+  </aside>
+
+  <main class="main">
+    <div class="page-header">
+      <h1>Postagem de Objetos</h1>
+      <p>Preencha a descrição (1 a 4000 caracteres) e envie 1 ou 2 imagens.</p>
+    </div>
+
+    <div class="card">
+      <form id="postForm" autocomplete="off" novalidate>
+        <div class="form-row">
+          <label for="descricao">Descrição</label>
+          <textarea id="descricao" maxlength="4000" placeholder="Descreva o objeto detalhadamente..." required></textarea>
+          <div class="counter">
+            <span><span id="charCount">0</span> / 4000 caracteres</span>
+            <span id="charStatus">0 / 4000</span>
+          </div>
+          <div class="progress"><div id="charBar"></div></div>
+        </div>
+
+        <div class="form-row">
+          <label>Imagens (1 a 2)</label>
+          <label class="uploader" for="fileInput">
+            <strong>📁 Abrir gerenciador de arquivos</strong>
+            <p>Selecione 1 imagem obrigatória (até 2 imagens permitidas)</p>
+            <input type="file" id="fileInput" accept="image/*" multiple />
+          </label>
+          <div class="preview" id="preview"></div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-primary" id="btnSubmit">Enviar</button>
+          <button type="button" class="btn btn-ghost" id="btnCancel">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>
+
+<div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="script.js"></script>
+<script>
+requireAuth();
+initSidebar();
+
+const desc = document.getElementById('descricao');
+const cnt = document.getElementById('charCount');
+const status = document.getElementById('charStatus');
+const bar = document.getElementById('charBar');
+const MIN = 1;
+const MAX = 4000;
+
+function updateCounter(){
+  const n = desc.value.length;
+  cnt.textContent = n;
+  const pct = Math.min(100, (n/MAX)*100);
+  bar.style.width = pct + '%';
+  status.textContent = `${n} / ${MAX}`;
+  status.style.color = n >= MIN ? 'var(--success)' : 'var(--muted)';
+}
+desc.addEventListener('input', updateCounter);
+
+const fileInput = document.getElementById('fileInput');
+const preview = document.getElementById('preview');
+let files = [];
+
+fileInput.addEventListener('change', (e) => {
+  const chosen = Array.from(e.target.files);
+  for (const f of chosen) {
+    if (files.length >= 2) { showToast('Máximo de 2 imagens.', 'warn'); break; }
+    if (!f.type.startsWith('image/')) { showToast('Apenas imagens.', 'error'); continue; }
+    files.push(f);
+  }
+  render();
+  fileInput.value = '';
+});
+
+function render(){
+  preview.innerHTML = '';
+  files.forEach((f, i) => {
+    const url = URL.createObjectURL(f);
+    const div = document.createElement('div');
+    div.className = 'thumb';
+    div.innerHTML = `<img src="${url}" alt=""><button type="button" title="Remover">×</button>`;
+    div.querySelector('button').onclick = () => { files.splice(i,1); render(); };
+    preview.appendChild(div);
+  });
+}
+
+const btnSubmit = document.getElementById('btnSubmit');
+
+document.getElementById('postForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const len = desc.value.length;
+  if (len < MIN) { showToast(`Descrição precisa ter ao menos ${MIN} caractere.`, 'error'); return; }
+  if (len > MAX) { showToast(`Descrição não pode passar de ${MAX} caracteres.`, 'error'); return; }
+  if (files.length < 1) { showToast('Envie ao menos 1 imagem.', 'error'); return; }
+  if (files.length > 2) { showToast('Máximo de 2 imagens.', 'error'); return; }
+
+  btnSubmit.disabled = true;
+  const original = btnSubmit.textContent;
+  btnSubmit.textContent = 'Enviando...';
+  try {
+    await enviarPostagem({ descricao: desc.value, files });
+    showToast('Postagem enviada com sucesso!', 'success');
+    desc.value = ''; files = []; render();
+    updateCounter();
+  } catch (err) {
+    console.error(err);
+    showToast('Erro ao enviar: ' + (err.message || err), 'error');
+  } finally {
+    btnSubmit.disabled = false;
+    btnSubmit.textContent = original;
+  }
+});
+
+document.getElementById('btnCancel').addEventListener('click', () => {
+  desc.value = ''; files = []; render();
+  updateCounter();
+  showToast('Informações canceladas.', 'info');
+});
+</script>
+</body>
+</html>

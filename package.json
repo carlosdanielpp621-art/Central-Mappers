@@ -1,0 +1,21 @@
+{
+  "name": "bot-hz",
+  "version": "2.0.0",
+  "description": "Bot Discord - Horizonte Roleplay - Sistema de Cadastro, Ausência, Administração e Comunicação (Mappers)",
+  "main": "src/index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/index.js",
+    "deploy": "node src/deploy-commands.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.4",
+    "discord.js": "^14.16.3",
+    "dotenv": "^16.4.5"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "author": "Horizonte Roleplay",
+  "license": "MIT"
+}
